@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test de sécurité — ZE Telecom</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#f4f6f9;color:#2b2b2b;padding:24px;line-height:1.6}
+  .box{max-width:620px;margin:auto;background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.07);overflow:hidden}
+  .top{background:#c0392b;color:#fff;padding:26px 32px}
+  .top h1{font-size:22px;font-weight:600}
+  .top p{font-size:14px;opacity:.9;margin-top:4px}
+  .content{padding:28px 32px}
+  h2{font-size:16px;color:#0a3d62;margin:22px 0 10px}
+  ul{padding-left:20px}li{margin-bottom:6px}
+  .quiz{margin-top:14px}
+  .q{margin-bottom:18px;padding:16px;border:1px solid #e3e8ee;border-radius:8px}
+  .q p{font-weight:600;margin-bottom:10px}
+  .opt{display:block;padding:9px 12px;border:1px solid #d0d9e3;border-radius:6px;margin-bottom:7px;cursor:pointer;font-size:14px}
+  .opt:hover{background:#f6f8fb}
+  .opt.correct{background:#eafaf1;border-color:#27ae60}
+  .opt.wrong{background:#fdecea;border-color:#e74c3c}
+  .fb{font-size:13px;margin-top:6px;display:none}
+  .score{margin-top:16px;font-size:16px;font-weight:600;color:#0a3d62;text-align:center;display:none}
+  .ok{background:#eafaf1;border-left:4px solid #27ae60;padding:12px 16px;border-radius:6px;margin-top:22px;font-size:14px}
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="top">
+      <h1>⚠️ Vous venez d'échouer à un test de phishing</h1>
+      <p>Test de sensibilisation mené par ZedSecure, avec l'accord de la direction.</p>
+    </div>
+    <div class="content">
+      <p>Le mail « Offres de fin d'année » et la page de connexion étaient <strong>faux</strong>. Dans une vraie attaque, vos identifiants auraient été volés.</p>
+      <h2>Ce que vous auriez pu repérer</h2>
+      <ul>
+        <li>Une <strong>offre inattendue et urgente</strong> (« jusqu'au 31 décembre, stocks limités »).</li>
+        <li>Une page qui <strong>demande vos identifiants</strong> pour un simple catalogue.</li>
+        <li>Un <strong>lien dont l'adresse</strong> n'était pas un site officiel de ZE.</li>
+      </ul>
+      <h2>Petit quiz (30 secondes)</h2>
+      <div class="quiz" id="quiz"></div>
+      <div class="score" id="score"></div>
+      <div class="ok">🔒 Rassurez-vous : <strong>aucun mot de passe n'a été enregistré.</strong> Ce test sert uniquement à renforcer notre vigilance.</div>
+    </div>
+  </div>
+<script>
+const Q=[
+ {q:"Quel est le signe le plus suspect dans ce mail ?",o:["Le logo ZE Telecom","Une offre inattendue avec une urgence","La présence d'un bouton"],c:1,
+  f:"Une offre inattendue + une urgence (« avant expiration ») est l'appât classique du phishing."},
+ {q:"Avant de cliquer sur un lien, que faut-il faire ?",o:["Cliquer vite avant la fin de l'offre","Survoler le lien pour voir la vraie adresse","Transférer à un collègue"],c:1,
+  f:"Survoler le lien révèle la vraie destination. Si elle est étrange, on ne clique pas."},
+ {q:"Un mail vous demande votre mot de passe. Vous faites quoi ?",o:["Je le saisis, c'est le support","Je ne le donne jamais par mail et je vérifie en direct","Je réponds au mail"],c:1,
+  f:"Le service informatique ne demande JAMAIS votre mot de passe par mail ou formulaire."},
+ {q:"Vous avez un doute sur un mail. Le bon réflexe ?",o:["Contacter le support directement, pas via le lien","Cliquer pour vérifier","Supprimer sans rien dire"],c:0,
+  f:"On vérifie toujours par un canal de confiance (appel, visite), jamais via le lien du mail."}
+];
+let done=0,good=0;
+const qz=document.getElementById('quiz');
+Q.forEach((item,i)=>{
+ const d=document.createElement('div');d.className='q';
+ let h='<p>'+(i+1)+'. '+item.q+'</p>';
+ item.o.forEach((o,j)=>h+='<span class="opt" data-q="'+i+'" data-o="'+j+'">'+o+'</span>');
+ h+='<div class="fb" id="fb'+i+'"></div>';
+ d.innerHTML=h;qz.appendChild(d);
+});
+qz.addEventListener('click',e=>{
+ const el=e.target;if(!el.classList.contains('opt'))return;
+ const qi=+el.dataset.q,oi=+el.dataset.o,item=Q[qi];
+ const parent=el.parentElement;
+ if(parent.dataset.answered)return;parent.dataset.answered=1;done++;
+ parent.querySelectorAll('.opt').forEach((s,j)=>{
+   if(j===item.c)s.classList.add('correct');
+   if(j===oi&&oi!==item.c)s.classList.add('wrong');
+ });
+ if(oi===item.c)good++;
+ const fb=document.getElementById('fb'+qi);fb.style.display='block';fb.textContent=(oi===item.c?'✅ Correct. ':'❌ ')+item.f;
+ if(done===Q.length){const s=document.getElementById('score');s.style.display='block';s.textContent='Score : '+good+'/'+Q.length+' — la vigilance, ça s\'entretient !';}
+});
+</script>
+</body>
+</html>
